@@ -310,7 +310,11 @@ public class UHFRManager {
             reader.CloseReader();
         } else if (type == 3) {
             int result = -1;
-            result = RrReader.connect(portPath, 115200, DEBUG ? 1 : 0);
+            if (isF) {
+                result = RrReader.connect(portPath, 921600, DEBUG ? 1 : 0);// F3荣睿使用921600波特率
+            } else {
+                result = RrReader.connect(portPath, 115200, DEBUG ? 1 : 0);
+            }
             if (result == 0) {
                 RrReader.rrlib.SetCallBack(callback);
                 return true;
@@ -363,11 +367,17 @@ public class UHFRManager {
                     logPrint("connecti", "version_rr_0 ret: " + retStr);
                     if (retStr.length() > 10) {
                         type = 3;// 荣睿模块
+                        if (isF) {
+                            // F3上将荣睿模块波特率切换回 921600
+                            retStr = writeCmd(outputStream, inputStream, 50, "050028073AF4");
+                            // 设置模块串口波特率 921600: 050028073AF4; 115200: 05002806B3E5
+                            logPrint("connecti", "rr switch to 921600: " + retStr);
+                        }
                     } else {
                         if (isF) {
                             aSerialPort.close();
                             aSerialPort = new android.serialport.SerialPort(new File(portPath),
-                                    921600, 8, 0, 1, 0);// 先在115200波特率下获取版本号
+                                    921600, 8, 0, 1, 0);// 切换921600波特率
                             outputStream = aSerialPort.getOutputStream();
                             inputStream = aSerialPort.getInputStream();
                         } else {
@@ -387,9 +397,12 @@ public class UHFRManager {
                             logPrint("connecti", "version_rr_1 ret: " + retStr);
                             if (retStr.length() > 10) {
                                 type = 3;// 荣睿模块
-                                // 将荣睿模块波特率切换回115200
-                                retStr = writeCmd(outputStream, inputStream, 50, "05002806B3E5");
-                                logPrint("connecti", "rr switch to 115200: " + retStr);
+                                if (!isF) {
+                                    // 非F3上将荣睿模块波特率切换回115200
+                                    retStr = writeCmd(outputStream, inputStream, 50, "05002806B3E5");
+                                    // 设置模块串口波特率 921600: 050028073AF4; 115200: 05002806B3E5
+                                    logPrint("connecti", "rr switch to 115200: " + retStr);
+                                }
                             }
                         }
                     }
