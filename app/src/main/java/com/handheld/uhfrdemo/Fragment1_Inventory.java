@@ -12,8 +12,6 @@ import android.os.Handler;
 import android.os.Message;
 import android.os.SystemClock;
 
-import android.support.annotation.Nullable;
-import android.support.v4.app.Fragment;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -55,6 +53,9 @@ import jxl.write.WritableWorkbook;
 import jxl.write.WriteException;
 
 import static com.handheld.uhfrdemo.Util.context;
+
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
 
 public class Fragment1_Inventory extends Fragment implements OnCheckedChangeListener, OnClickListener {
     final String TAG = "Fragment1";

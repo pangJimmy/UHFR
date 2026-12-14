@@ -1,8 +1,11 @@
 package com.handheld.uhfr;
 
+import android.os.Build;
 import android.os.SystemClock;
-import android.support.annotation.NonNull;
+
 import android.util.Log;
+
+import androidx.annotation.NonNull;
 
 import com.gg.reader.api.dal.GClient;
 import com.gg.reader.api.dal.HandlerTag6bLog;
@@ -265,6 +268,7 @@ public class UHFRManager {
     }
 
     private static boolean isF = false;
+    private static boolean isA16 = false;
 
     private static boolean connect() {
         // 重置静态变量标志
@@ -310,7 +314,7 @@ public class UHFRManager {
             reader.CloseReader();
         } else if (type == 3) {
             int result = -1;
-            if (isF) {
+            if (isF || Build.VERSION.SDK_INT >= 35) {
                 result = RrReader.connect(portPath, 921600, DEBUG ? 1 : 0);// F3荣睿使用921600波特率
             } else {
                 result = RrReader.connect(portPath, 115200, DEBUG ? 1 : 0);
@@ -367,7 +371,7 @@ public class UHFRManager {
                     logPrint("connecti", "version_rr_0 ret: " + retStr);
                     if (retStr.length() > 10) {
                         type = 3;// 荣睿模块
-                        if (isF) {
+                        if (isF || Build.VERSION.SDK_INT >= 35) {
                             // F3上将荣睿模块波特率切换回 921600
                             retStr = writeCmd(outputStream, inputStream, 50, "050028073AF4");
                             // 设置模块串口波特率 921600: 050028073AF4; 115200: 05002806B3E5
@@ -397,7 +401,7 @@ public class UHFRManager {
                             logPrint("connecti", "version_rr_1 ret: " + retStr);
                             if (retStr.length() > 10) {
                                 type = 3;// 荣睿模块
-                                if (!isF) {
+                                if (!isF && Build.VERSION.SDK_INT < 35) {
                                     // 非F3上将荣睿模块波特率切换回115200
                                     retStr = writeCmd(outputStream, inputStream, 50, "05002806B3E5");
                                     // 设置模块串口波特率 921600: 050028073AF4; 115200: 05002806B3E5
@@ -517,7 +521,7 @@ public class UHFRManager {
         HardwareDetails val = reader.new HardwareDetails();
         READER_ERR er2 = reader.GetHardwareDetails(val);
         if (er2 == READER_ERR.MT_OK_ERR) {
-            if (val.module.value() == 23){
+            if (val.module.value() == 23) {
                 // 欧标E710，波特率115200
                 isE710 = true;
             }
